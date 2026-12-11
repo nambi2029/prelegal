@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Mutual Non-Disclosure Agreement",
+    "description": "Common Paper Mutual NDA Standard Terms. Governs how two parties share and protect each other's confidential information while evaluating or pursuing a business relationship.",
+    "filename": "templates/Mutual-NDA.md"
+  },
+  {
+    "name": "Mutual Non-Disclosure Agreement Cover Page",
+    "description": "Cover page for the Common Paper Mutual NDA, capturing the business terms (purpose, effective date, MNDA term, term of confidentiality, governing law and jurisdiction, modifications) and signature blocks. Incorporates the Mutual NDA Standard Terms by reference.",
+    "filename": "templates/Mutual-NDA-coverpage.md"
+  },
+  {
+    "name": "Cloud Service Agreement",
+    "description": "Common Paper standard terms for selling and buying cloud software and SaaS products, covering service access, restrictions, privacy and security, payment, term and termination, warranties, liability, indemnification and confidentiality.",
+    "filename": "templates/CSA.md"
+  },
+  {
+    "name": "Service Level Agreement",
+    "description": "Common Paper SLA standard terms, used with the Cloud Service Agreement, defining uptime and support response time commitments and the remedies available when they are missed.",
+    "filename": "templates/sla.md"
+  },
+  {
+    "name": "Data Processing Agreement",
+    "description": "Common Paper DPA standard terms governing a provider's processing of customer personal data, including subprocessors, restricted international transfers, security incident response, audits and data deletion.",
+    "filename": "templates/DPA.md"
+  },
+  {
+    "name": "Professional Services Agreement",
+    "description": "Common Paper standard terms for engaging a provider to perform professional services under statements of work (SOWs), covering intellectual property, payment, warranties, liability, indemnification, insurance and confidentiality.",
+    "filename": "templates/psa.md"
+  },
+  {
+    "name": "Software License Agreement",
+    "description": "Common Paper standard terms for licensing installed or on-premise software, covering the license grant, restrictions, payment, term and termination, warranties, liability, indemnification and confidentiality.",
+    "filename": "templates/Software-License-Agreement.md"
+  },
+  {
+    "name": "Design Partner Agreement",
+    "description": "Common Paper standard terms for an early-stage design partnership in which a customer gets access to a product in development and provides feedback, covering fees, term, confidentiality and intellectual property.",
+    "filename": "templates/design-partner-agreement.md"
+  },
+  {
+    "name": "Partnership Agreement",
+    "description": "Common Paper standard terms for a business partnership between two companies, covering cooperation obligations, payment, trademark licensing, privacy, escalation procedures, liability, indemnification and confidentiality.",
+    "filename": "templates/Partnership-Agreement.md"
+  },
+  {
+    "name": "Pilot Agreement",
+    "description": "Common Paper standard terms for a short-term pilot, trial or evaluation that lets a prospective customer test a product before committing to a full commercial agreement.",
+    "filename": "templates/Pilot-Agreement.md"
+  },
+  {
+    "name": "Business Associate Agreement",
+    "description": "Common Paper BAA standard terms for HIPAA compliance, setting out a business associate's obligations for protected health information, data rights and restrictions, breach notification, and term and termination.",
+    "filename": "templates/BAA.md"
+  },
+  {
+    "name": "AI Addendum",
+    "description": "Common Paper addendum supplementing a commercial agreement with terms for AI services, covering use of inputs and outputs, model training restrictions, intellectual property, privacy and disclaimers.",
+    "filename": "templates/AI-Addendum.md"
+  }
+]
