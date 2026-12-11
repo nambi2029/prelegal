@@ -1,0 +1,40 @@
+LICENSE AND ATTRIBUTION
+
+All files in this "templates" directory are licensed under the Creative
+Commons Attribution 4.0 International License (CC BY 4.0).
+
+  License summary: https://creativecommons.org/licenses/by/4.0/
+  Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+This license applies only to the contents of this directory. It does not
+apply to the rest of the Prelegal project, which is covered by the license
+file in the project root.
+
+SOURCE AND ATTRIBUTION
+
+These legal agreement templates were created by Common Paper
+(https://commonpaper.com) and are copied, without modification, from
+Common Paper's public GitHub repositories (https://github.com/CommonPaper).
+They were retrieved on 2026-12-11 from the "main" branch of each repository
+at the commit shown below:
+
+  File                            Source repository                                          Commit
+  ------------------------------  ---------------------------------------------------------  -------
+  AI-Addendum.md                  https://github.com/CommonPaper/AI-Addendum                 6d9b044
+  BAA.md                          https://github.com/CommonPaper/BAA                         5f1fd99
+  CSA.md                          https://github.com/CommonPaper/CSA                         3efceb0
+  DPA.md                          https://github.com/CommonPaper/DPA                         9f1c40d
+  design-partner-agreement.md     https://github.com/CommonPaper/Design-Partner-Agreement    ab676a7
+  Mutual-NDA.md                   https://github.com/CommonPaper/Mutual-NDA                  2a3068b
+  Mutual-NDA-coverpage.md         https://github.com/CommonPaper/Mutual-NDA                  2a3068b
+  Partnership-Agreement.md        https://github.com/CommonPaper/Partnership-Agreement       6edeb5a
+  Pilot-Agreement.md              https://github.com/CommonPaper/Pilot-Agreement             5e7cdd4
+  psa.md                          https://github.com/CommonPaper/PSA                         3fb650a
+  sla.md                          https://github.com/CommonPaper/SLA                         5b0e633
+  Software-License-Agreement.md   https://github.com/CommonPaper/Software-License-Agreement  8ea7de3
+
+Any document that Prelegal generates by modifying these templates is an
+adaptation under CC BY 4.0. Such adaptations must credit Common Paper, link to
+the CC BY 4.0 license, and indicate that changes were made.
+
+Common Paper does not endorse Prelegal or any documents it produces.
