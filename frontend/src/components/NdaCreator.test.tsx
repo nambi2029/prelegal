@@ -57,4 +57,16 @@ describe("NdaCreator", () => {
       expect(preview().getByText(clause.title)).toBeTruthy();
     }
   });
+
+  it("shows extra header actions next to the download button", () => {
+    render(
+      <NdaCreator
+        standardTerms={standardTerms}
+        headerActions={<button type="button">Sign out</button>}
+      />,
+    );
+    const header = within(screen.getByRole("banner"));
+    expect(header.getByRole("button", { name: "Download PDF" })).toBeTruthy();
+    expect(header.getByRole("button", { name: "Sign out" })).toBeTruthy();
+  });
 });

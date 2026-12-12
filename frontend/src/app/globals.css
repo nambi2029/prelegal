@@ -9,6 +9,13 @@
   --color-pen: #1d4f91;
   --color-highlighter: #fbe7a1;
 
+  /* Prelegal brand palette (see CLAUDE.md). Used by the login screen. */
+  --color-brand-accent: #ecad0a;
+  --color-brand-blue: #209dd7;
+  --color-brand-purple: #753991;
+  --color-brand-navy: #032147;
+  --color-brand-gray: #888888;
+
   --font-sans: var(--font-plex-sans);
   --font-serif: var(--font-source-serif);
 }
