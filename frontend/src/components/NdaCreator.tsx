@@ -1,0 +1,55 @@
+"use client";
+
+import { startTransition, useEffect, useState } from "react";
+
+import { DownloadButton } from "@/components/DownloadButton";
+import { NdaForm } from "@/components/NdaForm";
+import { NdaPreview } from "@/components/NdaPreview";
+import { defaultNdaFormData, type NdaFormData, todayIsoDate } from "@/lib/nda";
+import type { StandardTerms } from "@/lib/standardTerms";
+
+export function NdaCreator({ standardTerms }: { standardTerms: StandardTerms }) {
+  const [data, setData] = useState<NdaFormData>(defaultNdaFormData);
+
+  // Default the Effective Date to today in the user's own time zone. This runs
+  // after mount because "today" can't be baked into the prerendered page.
+  useEffect(() => {
+    startTransition(() => {
+      setData((current) =>
+        current.effectiveDate ? current : { ...current, effectiveDate: todayIsoDate() },
+      );
+    });
+  }, []);
+
+  return (
+    <div className="flex flex-1 flex-col">
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-rule bg-paper px-5 py-3 sm:px-8">
+        <div className="flex items-baseline gap-3">
+          <span className="text-lg font-semibold tracking-tight">Prelegal</span>
+          <h1 className="text-base text-ink-muted">Mutual NDA</h1>
+        </div>
+        <DownloadButton data={data} standardTerms={standardTerms} />
+      </header>
+
+      <main className="flex flex-1 flex-col lg:grid lg:grid-cols-[minmax(22rem,28rem)_1fr]">
+        <section
+          aria-labelledby="form-heading"
+          className="border-b border-rule bg-paper px-5 py-8 sm:px-8 lg:sticky lg:top-[57px] lg:h-[calc(100vh-57px)] lg:overflow-y-auto lg:border-r lg:border-b-0"
+        >
+          <h2 id="form-heading" className="text-2xl font-semibold tracking-tight">
+            Draft your NDA
+          </h2>
+          <p className="mt-2 max-w-prose text-sm leading-6 text-ink-muted">
+            Fill in the key terms. The agreement updates as you type, and anything
+            still missing is highlighted.
+          </p>
+          <NdaForm data={data} onChange={setData} />
+        </section>
+
+        <section aria-label="Agreement preview" className="min-w-0 px-3 py-8 sm:px-8 lg:py-12">
+          <NdaPreview data={data} standardTerms={standardTerms} />
+        </section>
+      </main>
+    </div>
+  );
+}
