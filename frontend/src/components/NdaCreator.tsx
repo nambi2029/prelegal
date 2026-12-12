@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useEffect, useState } from "react";
+import { type ReactNode, startTransition, useEffect, useState } from "react";
 
 import { DownloadButton } from "@/components/DownloadButton";
 import { NdaForm } from "@/components/NdaForm";
@@ -8,7 +8,13 @@ import { NdaPreview } from "@/components/NdaPreview";
 import { defaultNdaFormData, type NdaFormData, todayIsoDate } from "@/lib/nda";
 import type { StandardTerms } from "@/lib/standardTerms";
 
-export function NdaCreator({ standardTerms }: { standardTerms: StandardTerms }) {
+interface NdaCreatorProps {
+  standardTerms: StandardTerms;
+  /** Extra controls for the right of the header, such as a sign-out button. */
+  headerActions?: ReactNode;
+}
+
+export function NdaCreator({ standardTerms, headerActions }: NdaCreatorProps) {
   const [data, setData] = useState<NdaFormData>(defaultNdaFormData);
 
   // Default the Effective Date to today in the user's own time zone. This runs
@@ -28,7 +34,10 @@ export function NdaCreator({ standardTerms }: { standardTerms: StandardTerms }) 
           <span className="text-lg font-semibold tracking-tight">Prelegal</span>
           <h1 className="text-base text-ink-muted">Mutual NDA</h1>
         </div>
-        <DownloadButton data={data} standardTerms={standardTerms} />
+        <div className="flex items-center gap-2">
+          <DownloadButton data={data} standardTerms={standardTerms} />
+          {headerActions}
+        </div>
       </header>
 
       <main className="flex flex-1 flex-col lg:grid lg:grid-cols-[minmax(22rem,28rem)_1fr]">

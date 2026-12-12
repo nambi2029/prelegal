@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { AuthGate } from "@/components/AuthGate";
 import { NdaCreator } from "@/components/NdaCreator";
+import { SignOutButton } from "@/components/SignOutButton";
 import { parseStandardTerms } from "@/lib/standardTerms";
 
 // The repository's template is the single source of the legal text. It is read
@@ -23,5 +25,9 @@ function readTemplate(): string {
 const standardTerms = parseStandardTerms(readTemplate());
 
 export default function Home() {
-  return <NdaCreator standardTerms={standardTerms} />;
+  return (
+    <AuthGate>
+      <NdaCreator standardTerms={standardTerms} headerActions={<SignOutButton />} />
+    </AuthGate>
+  );
 }

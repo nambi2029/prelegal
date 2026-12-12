@@ -1,0 +1,27 @@
+"""Runtime settings, read from environment variables."""
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+
+# Outside Docker, serve the frontend build from the same checkout.
+DEFAULT_STATIC_DIR = BACKEND_DIR.parent / "frontend" / "out"
+DEFAULT_DB_PATH = BACKEND_DIR / "prelegal.db"
+
+
+@dataclass(frozen=True)
+class Settings:
+    db_path: Path
+    """The SQLite database file. It is deleted and recreated at every start."""
+
+    static_dir: Path
+    """The exported frontend. If the folder is missing, only the API is served."""
+
+
+def load_settings() -> Settings:
+    return Settings(
+        db_path=Path(os.environ.get("PRELEGAL_DB_PATH", DEFAULT_DB_PATH)),
+        static_dir=Path(os.environ.get("PRELEGAL_STATIC_DIR", DEFAULT_STATIC_DIR)),
+    )
