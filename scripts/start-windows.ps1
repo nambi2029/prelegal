@@ -31,7 +31,15 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-docker run -d --name $Container -p "${Port}:8000" $Image | Out-Null
+# The AI chat needs ANTHROPIC_API_KEY, read from .env (see .env.example).
+$EnvArgs = @()
+if (Test-Path ".env") {
+    $EnvArgs = @("--env-file", ".env")
+} else {
+    Write-Host "No .env file: the AI chat won't work until you add ANTHROPIC_API_KEY (see .env.example)." -ForegroundColor Yellow
+}
+
+docker run -d --name $Container -p "${Port}:8000" @EnvArgs $Image | Out-Null
 if ($LASTEXITCODE -ne 0) {
     Write-Host "Could not start the container." -ForegroundColor Red
     exit 1

@@ -9,3 +9,5 @@ frontend/out
 **/.pytest_cache
 **/*.db
 scripts
+.env
+.env.*
