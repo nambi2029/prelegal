@@ -66,7 +66,7 @@ These are Tailwind tokens in `frontend/src/app/globals.css` (`brand-accent`, `br
 
 ### Completed (PREL-3)
 
-- Mutual NDA creator prototype: manual form with live preview and PDF download (Next.js, `frontend/`)
+- Mutual NDA creator prototype: manual form with live preview and PDF download (Next.js, `frontend/`). The form was replaced by the AI chat in PREL-5.
 
 ### Completed (PREL-4)
 
@@ -82,6 +82,7 @@ These are Tailwind tokens in `frontend/src/app/globals.css` (`brand-accent`, `br
 
 - AI chat for the Mutual NDA, replacing the manual form: `POST /api/chat` asks Claude (`claude-opus-5-5`, Structured Outputs) for a reply plus the field values the user gave, and merges them into the document shown in the preview
 - `ANTHROPIC_API_KEY` from a repo-root `.env` (see `.env.example`), passed to Docker by the start scripts
+- Known limitations: the chat can set or change fields but not clear them (a null update means unchanged), and `npm run dev` doesn't serve `/api`, so the chat needs the backend
 
 ### Not built yet
 
@@ -98,7 +99,7 @@ Unknown `/api/*` paths return a JSON 404. Every other path is served from the ex
 
 ## Running locally
 
-Run these from the repository root.
+Run these from the repository root. The AI chat needs an API key: `cp .env.example .env`, then set `ANTHROPIC_API_KEY` (no quotes). `.env` is ignored by git and Docker; never put a real key in `.env.example`.
 
 ```bash
 scripts/start-mac.sh                     # Docker: build and run at http://localhost:8000
@@ -115,7 +116,7 @@ scripts/stop-mac.sh                      # stop and remove the container (and th
 
 ## Implementation notes (as of PREL-5)
 
-PREL-4 is Done in Jira (PR #4). PREL-5 is on `feature/PREL-5-ai-chat`.
+PREL-4 is Done in Jira; its code is merged (PR #4). PREL-5 is Done in Jira; its code is in PR #5 (`feature/PREL-5-ai-chat`), not merged yet. The chat has not yet been verified end-to-end against the live Claude API.
 
 - **Backend layout:** `app/main.py` (`create_app`; static files mounted last), `app/settings.py` (env: `PRELEGAL_DB_PATH`, `PRELEGAL_STATIC_DIR`, `ANTHROPIC_API_KEY`, `PRELEGAL_LLM_MODEL`), `app/db.py` (`init_db` runs in the lifespan), `app/schema.sql`, `app/api/router.py`.
 - **Adding an API route:** create a router in `app/api/` and include it in `app/api/router.py` above the catch-all, which must stay last (it returns the JSON 404).
