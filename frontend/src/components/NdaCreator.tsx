@@ -3,7 +3,7 @@
 import { type ReactNode, startTransition, useEffect, useState } from "react";
 
 import { DownloadButton } from "@/components/DownloadButton";
-import { NdaForm } from "@/components/NdaForm";
+import { NdaChat } from "@/components/NdaChat";
 import { NdaPreview } from "@/components/NdaPreview";
 import { defaultNdaFormData, type NdaFormData, todayIsoDate } from "@/lib/nda";
 import type { StandardTerms } from "@/lib/standardTerms";
@@ -43,16 +43,16 @@ export function NdaCreator({ standardTerms, headerActions }: NdaCreatorProps) {
       <main className="flex flex-1 flex-col lg:grid lg:grid-cols-[minmax(22rem,28rem)_1fr]">
         <section
           aria-labelledby="form-heading"
-          className="border-b border-rule bg-paper px-5 py-8 sm:px-8 lg:sticky lg:top-[57px] lg:h-[calc(100vh-57px)] lg:overflow-y-auto lg:border-r lg:border-b-0"
+          className="flex flex-col border-b border-rule bg-paper px-5 py-8 sm:px-8 lg:sticky lg:top-[57px] lg:h-[calc(100vh-57px)] lg:border-r lg:border-b-0"
         >
           <h2 id="form-heading" className="text-2xl font-semibold tracking-tight">
             Draft your NDA
           </h2>
           <p className="mt-2 max-w-prose text-sm leading-6 text-ink-muted">
-            Fill in the key terms. The agreement updates as you type, and anything
-            still missing is highlighted.
+            Chat with the assistant about your agreement. It fills in the NDA as
+            you answer, and anything still missing is highlighted.
           </p>
-          <NdaForm data={data} onChange={setData} />
+          <NdaChat data={data} onChange={setData} />
         </section>
 
         <section aria-label="Agreement preview" className="min-w-0 px-3 py-8 sm:px-8 lg:py-12">

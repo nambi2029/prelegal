@@ -1,13 +1,18 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { NdaCreator } from "@/components/NdaCreator";
+import { defaultNdaFormData, todayIsoDate } from "@/lib/nda";
+import { jsonResponse, mockFetch, requestBody } from "@/test/chat";
 import { loadStandardTerms } from "@/test/fixtures";
 
 const standardTerms = loadStandardTerms();
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 function preview() {
   return within(screen.getByRole("region", { name: "Agreement preview" }));
@@ -20,35 +25,33 @@ describe("NdaCreator", () => {
     expect(await preview().findByText(today)).toBeTruthy();
   });
 
-  it("shows typed values in the agreement preview", async () => {
+  it("fills the agreement preview from the chat's replies", async () => {
     const user = userEvent.setup();
+    const fetchMock = mockFetch(
+      jsonResponse({
+        reply: "Great. Which state's law should govern?",
+        document: {
+          ...defaultNdaFormData,
+          effectiveDate: todayIsoDate(),
+          mndaTermType: "untilTerminated",
+          governingLaw: "Delaware",
+          party1: { ...defaultNdaFormData.party1, company: "Acme Inc." },
+        },
+      }),
+    );
     render(<NdaCreator standardTerms={standardTerms} />);
-
     expect(preview().getByText("[State]")).toBeTruthy();
 
-    await user.type(screen.getByLabelText("Governing law"), "Delaware");
-    const [party1Company] = screen.getAllByLabelText("Company");
-    await user.type(party1Company, "Acme Inc.");
+    await user.type(screen.getByLabelText("Message"), "Acme Inc., Delaware law{Enter}");
 
-    expect(preview().getByText("Delaware")).toBeTruthy();
+    expect(await preview().findByText("Delaware")).toBeTruthy();
     expect(preview().queryByText("[State]")).toBeNull();
     expect(preview().getByText("Acme Inc.")).toBeTruthy();
-  });
-
-  it("switches the MNDA term between fixed and open-ended", async () => {
-    const user = userEvent.setup();
-    render(<NdaCreator standardTerms={standardTerms} />);
-
-    const years = screen.getByLabelText("MNDA term: number of years");
-    await user.clear(years);
-    await user.type(years, "3");
-    expect(preview().getByText("Expires 3 years from Effective Date.")).toBeTruthy();
-
-    await user.click(screen.getByLabelText("Continues until terminated"));
     expect(
       preview().getByText("Continues until terminated in accordance with the terms of the MNDA."),
     ).toBeTruthy();
-    expect(years).toHaveProperty("disabled", true);
+    // The chat sends the current document, including today's effective date.
+    expect(requestBody(fetchMock).document.effectiveDate).toBe(todayIsoDate());
   });
 
   it("includes every Standard Terms clause", () => {

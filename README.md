@@ -7,6 +7,8 @@ A platform for drafting common legal documents
 
 ## Running it
 
+The AI chat uses Claude, so it needs an Anthropic API key. Copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`; the start scripts pass `.env` to the container. Without a key the app still runs, but the chat replies with an error.
+
 With Docker running, start Prelegal and open http://localhost:8000:
 
 ```bash
@@ -19,7 +21,7 @@ The login screen is a placeholder for now: any email and password let you in. Th
 ## Repository layout
 
 - `templates/`: Common Paper legal templates (Markdown), listed in `catalog.json`
-- `frontend/`: Next.js app, exported as static files. It currently contains the login screen and the Mutual NDA creator. See [frontend/README.md](frontend/README.md).
-- `backend/`: FastAPI app (a uv project). It serves the API under `/api` and the exported frontend.
+- `frontend/`: Next.js app, exported as static files. It currently contains the login screen and the Mutual NDA creator, drafted through an AI chat. See [frontend/README.md](frontend/README.md).
+- `backend/`: FastAPI app (a uv project). It serves the API under `/api` (including the AI chat) and the exported frontend.
 - `scripts/`: start and stop scripts for Mac, Linux and Windows
 - `Dockerfile`: builds the frontend and the backend into one image

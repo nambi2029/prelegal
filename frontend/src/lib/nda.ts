@@ -110,7 +110,8 @@ export function field(value: string, placeholder: string): Field {
   return text ? { text, filled: true } : { text: placeholder, filled: false };
 }
 
-export const MAX_YEARS = 999;
+/** Matches MAX_YEARS in backend/app/nda_chat.py. */
+const MAX_YEARS = 999;
 
 /** Parses a whole number of years from 1 to `MAX_YEARS`; returns `null` otherwise. */
 export function parseYears(value: string): number | null {

@@ -2,10 +2,11 @@
 
 from fastapi import APIRouter, HTTPException
 
-from app.api import health
+from app.api import chat, health
 
 api_router = APIRouter(prefix="/api")
 api_router.include_router(health.router)
+api_router.include_router(chat.router)
 
 # Without these, unknown /api paths would fall through to the frontend's static
 # files and get an HTML page instead of a JSON error. Keep them last.
