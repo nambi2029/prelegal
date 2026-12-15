@@ -80,9 +80,17 @@ These are Tailwind tokens in `frontend/src/app/globals.css` (`brand-accent`, `br
 
 ### Completed (PREL-5)
 
-- AI chat for the Mutual NDA, replacing the manual form: `POST /api/chat` asks Claude (`claude-opus-5-5`, Structured Outputs) for a reply plus the field values the user gave, and merges them into the document shown in the preview
-- `ANTHROPIC_API_KEY` from a repo-root `.env` (see `.env.example`), passed to Docker by the start scripts
-- Known limitations: the chat can set or change fields but not clear them (a null update means unchanged), and `npm run dev` doesn't serve `/api`, so the chat needs the backend
+Jira PREL-5, "Add AI chat bot still just Mutual NDA": instead of a form of questions, the user has a freeform chat with an AI, which asks about the document and its fields and fills in the document from the answers.
+
+- Freeform AI chat replaces the manual NDA form (`NdaForm` removed). The live preview and PDF download are unchanged.
+- `POST /api/chat`: the frontend sends the whole conversation and the current document each turn (the backend is stateless), and gets back the assistant's reply and the updated document
+- Claude (`claude-opus-5-5`, low effort, server-side refusal fallback, 60s timeout) answers with Structured Outputs: a `reply` plus `updates` for the fields the user gave, where null means unchanged
+- The backend merges the updates and drops invalid values (bad dates, years outside 1-999, blank text); request size is capped (100 messages, 4,000 characters each)
+- Chat UI: greeting built in (no API call on page load), Enter sends and Shift+Enter adds a line, typing indicator, and on failure the message goes back into the input to resend
+- Errors: 503 when `ANTHROPIC_API_KEY` is missing, 502 when the model fails (the cause, such as low credit balance, is in the server logs: `docker logs prelegal`)
+- `ANTHROPIC_API_KEY` (and optional `PRELEGAL_LLM_MODEL`) from a repo-root `.env` (see `.env.example`), passed to Docker by the start scripts
+- Tests use a stand-in model, so they never call the API
+- Known limitations: the chat can set or change fields but not clear them, and `npm run dev` doesn't serve `/api`, so the chat needs the backend
 
 ### Not built yet
 
@@ -118,12 +126,27 @@ scripts/stop-mac.sh                      # stop and remove the container (and th
 
 PREL-4 is Done in Jira; its code is merged (PR #4). PREL-5 is Done in Jira; its code is in PR #5 (`feature/PREL-5-ai-chat`), not merged yet. The chat has not yet been verified end-to-end against the live Claude API.
 
+### Foundation (PREL-4)
+
 - **Backend layout:** `app/main.py` (`create_app`; static files mounted last), `app/settings.py` (env: `PRELEGAL_DB_PATH`, `PRELEGAL_STATIC_DIR`, `ANTHROPIC_API_KEY`, `PRELEGAL_LLM_MODEL`), `app/db.py` (`init_db` runs in the lifespan), `app/schema.sql`, `app/api/router.py`.
 - **Adding an API route:** create a router in `app/api/` and include it in `app/api/router.py` above the catch-all, which must stay last (it returns the JSON 404).
 - **Database:** no migrations. Edit `schema.sql`; the database is rebuilt at every start.
 - **Login:** `frontend/src/lib/session.ts` is the only place sign-in state lives. Its functions are async, so real auth (`/api/auth/*`) can replace it without changing `AuthGate`, `LoginForm`, `SignOutButton` or `useSignedIn`.
 - **Routes:** paths live in `frontend/src/lib/routes.ts` and end in `/` (`trailingSlash: true`). Static export rules out middleware, route handlers and server actions, so auth checks in the frontend run in the browser.
-- **AI chat:** `app/nda_chat.py` holds the document model (camelCase on the wire, matching the frontend's `NdaFormData`), the model's reply schema (`ChatTurn`: `reply` plus `updates`, where null means unchanged), `apply_updates` (drops invalid values) and the system prompt. `app/llm.py` wraps Claude behind the `ChatModel` protocol; `create_app(settings, chat_model=...)` takes a stand-in, so tests never call the API (`tests/chat_helpers.py`). The backend is stateless: the frontend sends the whole conversation each turn.
-- **Frontend tests:** `src/test/setup.ts` mocks `next/navigation` (`mockRouter` in `src/test/router.ts`) and clears `sessionStorage` before each test. `src/test/chat.ts` mocks `fetch` for the chat.
+- **Frontend tests:** `src/test/setup.ts` mocks `next/navigation` (`mockRouter` in `src/test/router.ts`) and clears `sessionStorage` before each test.
 - **Docker:** the build context is the repository root, because the frontend build reads `../templates`.
 - **Windows scripts:** check `$LASTEXITCODE`; don't use `$ErrorActionPreference = "Stop"` (Windows PowerShell 5.1 treats docker's stderr as fatal).
+
+### AI chat (PREL-5)
+
+- **Files:**
+  - Backend: `app/api/chat.py` (the `POST /api/chat` route and request limits), `app/nda_chat.py` (document model, `ChatTurn` reply schema, `apply_updates`, system prompt) and `app/llm.py` (`AnthropicChatModel` and the `ChatModel` protocol).
+  - Frontend: `src/components/NdaChat.tsx` (the chat UI), `src/lib/chat.ts` (`sendChat`, the greeting and `ChatError`) and `src/components/NdaCreator.tsx` (holds the document state and passes it to the chat and the preview).
+- **Data flow:** `NdaChat` sends `{messages, document}`. The backend builds the system prompt from the current document and today's date, calls Claude, merges `ChatTurn.updates` into the document with `apply_updates`, and returns `{reply, document}`. `NdaCreator` replaces its state with the returned document, and the preview and PDF follow.
+- **Wire format:** the document is camelCase on the wire (`NdaDocument` uses a camelCase alias generator) so it matches the frontend's `NdaFormData`. The model's `updates` use snake_case field names, and the system prompt names the fields that way.
+- **Structured Outputs:** `AnthropicChatModel` calls `client.beta.messages.parse(output_format=ChatTurn)`. Every update field is required but nullable, and null means "the user didn't say". A refusal or a missing `parsed_output` raises `ChatModelError`, which the route turns into a 502.
+- **Adding or changing an NDA field:** update `NdaFormData` in `frontend/src/lib/nda.ts`, `NdaDocument` and `NdaUpdates` in `app/nda_chat.py`, the merge in `apply_updates`, the field list in the system prompt, and `document_json` in `tests/chat_helpers.py`.
+- **Conversation rules:** the greeting is added in the frontend, so the backend drops leading assistant messages before calling Claude, and the last message must be from the user. Limits live in `app/api/chat.py` (`MAX_MESSAGES`, `MAX_MESSAGE_LENGTH`) and `app/nda_chat.py` (`MAX_YEARS`, `MAX_FIELD_LENGTH`). `MAX_MESSAGE_LENGTH` and `MAX_YEARS` have frontend copies in `src/lib/chat.ts` and `src/lib/nda.ts`, so change them together.
+- **Model settings:** the model is `claude-opus-5-5` by default (override with `PRELEGAL_LLM_MODEL`), at `effort: low` with server-side refusal fallback (`fallbacks: "default"`), a 60s timeout and 1 retry. Without `ANTHROPIC_API_KEY`, `app.state.chat_model` is `None` and the route returns 503.
+- **Debugging:** the user only sees a generic "try again" for a 502. The real cause (bad key, low credit balance, refusal) is logged by `chat.py`; read it with `docker logs prelegal`.
+- **Tests:** pass a stand-in to `create_app(settings, chat_model=FakeChatModel(...))` (`tests/chat_helpers.py`), so backend tests never call the API. In the frontend, `src/test/chat.ts` mocks `fetch` (`mockFetch`, `jsonResponse`, `requestBody`).
